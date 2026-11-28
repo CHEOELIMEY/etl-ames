@@ -6,7 +6,7 @@
 - **Asignatura:** Ingeniería de Datos I
 - **Proyecto:** Unidad 4 – Integración de datos Ames
 - **Modalidad:** Individual
-- **Estado:** ETL finalizado y validado; documentación en preparación.
+- - **Estado:** Proyecto finalizado, validado y documentado.
 
 | Integrante | Usuario de GitHub |
 |---|---|
