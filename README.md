@@ -1,119 +1,114 @@
-# Proyecto Ames de Ingeniería de Datos I
+# Proyecto Ames – Ingeniería de Datos I
 
-Este repositorio es el template del proyecto de la Unidad 4 de **Ingeniería de Datos I**. Cada equipo de cuatro estudiantes debe crear su propio repositorio a partir de este template y utilizarlo para organizar el pipeline, la salida, la validación y la documentación del proyecto.
+## 1. Información del proyecto
 
-El proyecto consiste en construir en **Azure Data Factory** un proceso ETL que integra información de un archivo CSV, una base PostgreSQL en Neon y colecciones de MongoDB Atlas. El resultado requerido es `salida.csv`, con una fila por propiedad y los 81 campos establecidos en el enunciado.
-
-## Crear el repositorio del equipo
-
-1. Una sola persona del equipo debe abrir el [repositorio template](https://github.com/angievig/ETLIngenieriaDatos1).
-2. Debe seleccionar **Use this template** y luego **Create a new repository**.
-3. Debe elegir el nombre y la visibilidad indicados por la docente.
-4. Debe invitar como colaboradores a los otros tres integrantes.
-5. Cada integrante debe aceptar la invitación y clonar el repositorio con GitHub Desktop.
-
-La [guía para usar el repositorio en equipo](docs/GUIA_USO_REPOSITORIO_GITHUB.docx) explica este procedimiento paso a paso.
-
-## Información del equipo
-
-Después de crear el repositorio, reemplacen esta sección con la información real del equipo.
-
-- **Nombre del equipo:** `[Completar]`
-- **Estado del proyecto:** `[En preparación | En desarrollo | Finalizado]`
+- **Universidad:** Universidad Icesi
+- **Asignatura:** Ingeniería de Datos I
+- **Proyecto:** Unidad 4 – Integración de datos Ames
+- **Modalidad:** Individual
+- **Estado:** ETL finalizado y validado; documentación en preparación.
 
 | Integrante | Usuario de GitHub |
 |---|---|
-| `[Nombre completo]` | `@[usuario]` |
-| `[Nombre completo]` | `@[usuario]` |
-| `[Nombre completo]` | `@[usuario]` |
-| `[Nombre completo]` | `@[usuario]` |
+| Jose Elimey Caicedo Penagos | @CHEOELIMEY |
 
-## Objetivo
+## 2. Objetivo general
 
-Construir un pipeline ETL en Azure Data Factory que investigue e integre por `PID` las fuentes entregadas, aplique las transformaciones definidas en el enunciado y produzca una salida validable con una fila por propiedad.
+Diseñar e implementar un proceso ETL mediante Azure Data Factory que permita extraer, transformar e integrar información de diferentes fuentes relacionadas con las propiedades inmobiliarias del conjunto de datos Ames, garantizando la consistencia, integridad y calidad de los datos.
 
-El equipo debe ampliar este objetivo en el reporte y relacionarlo con las decisiones de integración, las comprobaciones realizadas y los resultados observados.
+### Objetivos específicos
 
-## Fuentes y tecnologías
+- Integrar fuentes CSV, PostgreSQL y MongoDB mediante el identificador PID.
+- Aplicar las transformaciones obligatorias establecidas en el proyecto.
+- Gestionar los valores faltantes según el tipo de variable.
+- Estandarizar los encabezados mediante la convención camelCase.
+- Validar la estructura, calidad y consistencia de los datos obtenidos.
+
+## 3. Fuentes y tecnologías utilizadas
 
 | Componente | Uso en el proyecto |
 |---|---|
-| `sources/AmesProperty.csv` | Fuente de datos en formato CSV |
-| PostgreSQL en Neon | Tablas relacionales del proyecto |
-| MongoDB Atlas | Colecciones `garage`, `pool`, `bsmt` y `misc` |
-| Azure Data Factory | Orquestación e implementación del ETL |
-| Jupyter y Python | Validación de `salida.csv` |
+| AmesProperty.csv | Fuente original de propiedades inmobiliarias |
+| PostgreSQL en Neon | Extracción de información relacional |
+| MongoDB Atlas | Extracción de las colecciones garage, pool, bsmt y misc |
+| Azure Data Factory | Orquestación, integración y transformación de datos |
+| Azure Blob Storage | Almacenamiento intermedio y final |
+| Python y Pandas | Validación de los datos |
+| Google Colab | Ejecución del notebook de validación |
+| GitHub y GitHub Desktop | Control de versiones y documentación |
 
-No publiquen credenciales, tokens ni cadenas de conexión de estas plataformas.
+## 4. Implementación del ETL
 
-## Salida esperada
+El proceso se desarrolló en Azure Data Factory mediante la canalización `PL_ProyectoFinal_Ames` y el flujo de datos `DF_Integracion_Ames`.
 
-El archivo final debe guardarse como `out/salida.csv` y cumplir las reglas del enunciado. Entre las comprobaciones principales se encuentran:
+Las principales etapas fueron:
 
-- una fila por propiedad;
-- 81 campos en el orden solicitado;
-- unicidad y cobertura de `PID`;
-- uso consistente de camel case, snake case o kebab case, sin espacios;
-- conservación de `PID`, `MS` y `QC` en mayúsculas;
-- uso de `NA` y `0` como únicos marcadores permitidos para valores ausentes, según corresponda;
-- aplicación y validación de las transformaciones obligatorias.
+1. Extracción de las fuentes de información.
+2. Almacenamiento intermedio en Azure Blob Storage.
+3. Integración de las fuentes mediante PID.
+4. Agregación y transformación de variables.
+5. Tratamiento de valores faltantes.
+6. Estandarización de encabezados y variables de calidad.
+7. Generación del archivo final salida.csv.
+8. Validación de los resultados mediante Python.
 
-Las cifras observadas deben provenir de la ejecución del equipo. No deben copiarse conteos de referencia como si fueran resultados propios.
+## 5. Resultados obtenidos
 
-## Estructura del repositorio
+El archivo final generado presenta los siguientes resultados:
 
-| Ruta | Contenido esperado |
+| Indicador | Resultado |
+|---|---:|
+| Registros | 2.930 |
+| Columnas | 81 |
+| PID duplicados | 0 |
+| PID faltantes frente a la fuente base | 0 |
+| Criterios aprobados | 7 de 7 |
+| Pruebas aprobadas | 28 de 28 |
+| Errores de validación | 0 |
+| Cumplimiento de las pruebas | 100 % |
+
+### Resultados de la autovalidación
+
+| Criterio | Estado |
 |---|---|
-| `sources/` | Fuentes originales, colecciones y scripts entregados |
-| `pipelines/` | Exportaciones y documentación del pipeline de ADF |
-| `notebooks/` | Notebook de validación y guía de uso |
-| `out/` | `salida.csv` y descripción de la salida final |
-| `docs/` | Guías para el reporte, la presentación y el uso del repositorio |
-| `report.md` | Reporte del proyecto |
-| `README.md` | Presentación general y acceso a los entregables |
+| Dimensiones correctas | Aprobado |
+| Ausencia de nulos | Aprobado |
+| Nombres de columnas | Aprobado |
+| Transformaciones obligatorias | Aprobado |
+| Transformaciones opcionales | Aprobado |
+| Variables de calidad | Aprobado |
+| Extracción de MongoDB | Aprobado |
 
-No sobrescriban, renombren ni eliminen las fuentes originales sin una justificación explícita.
+Los resultados corresponden a la ejecución del notebook de autovalidación suministrado para el proyecto y no representan la calificación definitiva de la asignatura.
 
-## Entregables
+## 6. Estructura del repositorio
 
-- [Reporte del proyecto](report.md)
-- [Documentación del pipeline](pipelines/pipelines.md)
-- Archivo final `out/salida.csv`
-- [Descripción de la salida](out/out.md)
+| Ruta | Contenido |
+|---|---|
+| sources/ | Fuentes originales y scripts SQL |
+| pipelines/ | Plantillas ARM y documentación del pipeline |
+| notebooks/ | Notebook y guía de validación |
+| out/ | Archivo CSV definitivo |
+| docs/ | Documentación y evidencias |
+| report.md | Reporte del proyecto |
+| README.md | Presentación general del proyecto |
+
+## 7. Entregables
+
+- [Archivo final salida.csv](out/salida.csv)
 - [Notebook de validación](notebooks/validar_salida_ames.ipynb)
-- Evidencias utilizadas en el reporte y la presentación
+- [Plantilla ARM del proyecto](pipelines/ARMTemplateForFactory.json)
+- [Parámetros de la plantilla ARM](pipelines/ARMTemplateParametersForFactory.json)
+- [Documentación del pipeline](pipelines/pipelines.md)
+- [Descripción de la salida](out/out.md)
+- [Reporte del proyecto](report.md)
 
-## Guías disponibles
+## 8. Seguridad y reproducibilidad
 
-- [Uso del repositorio y trabajo en equipo](docs/GUIA_USO_REPOSITORIO_GITHUB.docx)
-- [Preparación del reporte](docs/GUIA_PREPARACION_REPORTE.md)
-- [Preparación de la presentación](docs/GUIA_PREPARACION_PRESENTACION.md)
-- [Uso del notebook de validación](notebooks/GUIA_USO_VALIDACION_SALIDA.md)
+Las plantillas ARM se encuentran libres de contraseñas y cadenas de conexión reales. Para realizar un nuevo despliegue, es necesario configurar las conexiones correspondientes a cada entorno.
 
-## Trabajo en equipo
+Las fuentes originales se conservan dentro del repositorio.
 
-Para reducir conflictos durante este primer proyecto:
-
-1. acuerden quién editará cada archivo;
-2. sincronicen el repositorio antes de comenzar;
-3. eviten que dos personas modifiquen simultáneamente el mismo archivo;
-4. revisen los cambios en GitHub Desktop antes de guardarlos;
-5. publiquen los cambios y avisen al equipo cuando terminen.
-
-Cada integrante debe trabajar desde su propia cuenta de GitHub. Los notebooks, documentos, imágenes y otros archivos binarios requieren especial coordinación porque no se combinan fácilmente.
-
-## Seguridad
-
-Nunca incluyan en el repositorio:
-
-- contraseñas o tokens;
-- cadenas de conexión de Neon, MongoDB Atlas o Azure;
-- archivos `.env` con valores reales;
-- capturas de pantalla con información de acceso;
-- rutas personales innecesarias.
-
-Si una credencial se publica accidentalmente, debe cambiarse o revocarse de inmediato. Borrarla del archivo no garantiza que desaparezca del historial.
-
-## Licencia
+## 9. Licencia
 
 Consulte el archivo [LICENSE](LICENSE).
