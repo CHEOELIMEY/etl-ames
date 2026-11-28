@@ -6,7 +6,7 @@
 - **Asignatura:** Ingeniería de Datos I
 - **Proyecto:** Unidad 4 – Integración de datos Ames
 - **Modalidad:** Individual
-- - **Estado:** Proyecto finalizado, validado y documentado.
+- **Estado:** Proyecto finalizado, validado y documentado.
 
 | Integrante | Usuario de GitHub |
 |---|---|
