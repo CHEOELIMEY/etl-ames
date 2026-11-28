@@ -1,0 +1,2174 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "type": "string",
+            "metadata": "Nombre de instancia de Data Factory"
+        },
+        "AzureBlobStorage_Conn_connectionString": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"connectionString\"de \"AzureBlobStorage_Conn\""
+        },
+        "LS_PostgreSQL_Ames_password": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"password\"de \"LS_PostgreSQL_Ames\""
+        },
+        "LS_MongoDB_Ames_connectionString": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"connectionString\"de \"LS_MongoDB_Ames\""
+        },
+        "LS_PostgreSQL_Ames_properties_typeProperties_server": {
+            "type": "string"
+        },
+        "LS_PostgreSQL_Ames_properties_typeProperties_database": {
+            "type": "string",
+            "defaultValue": "amesDB"
+        },
+        "LS_PostgreSQL_Ames_properties_typeProperties_username": {
+            "type": "string"
+        },
+        "LS_MongoDB_Ames_properties_typeProperties_database": {
+            "type": "string",
+            "defaultValue": "test"
+        }
+    },
+    "variables": {
+        "factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+    },
+    "resources": [
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_ProyectoFinal_Ames')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "activities": [
+                    {
+                        "name": "PL_ProyectoFinal_Ames",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "PostgreSqlV2Source",
+                                "queryTimeout": "02:00:00"
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "quoteAllText": true,
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_AmesDBTemp",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_AmesDBTemp_CSV",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "CopiarGarage",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "MongoDbAtlasSource",
+                                "batchSize": 100
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "quoteAllText": true,
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "mappings": [
+                                    {
+                                        "source": {
+                                            "path": "$['Order']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Order",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['PID']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "PID",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Garage Type']"
+                                        },
+                                        "sink": {
+                                            "name": "Garage Type"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Garage Yr Blt']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Garage Yr Blt",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Garage Finish']"
+                                        },
+                                        "sink": {
+                                            "name": "Garage Finish"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Garage Cars']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Garage Cars",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Garage Area']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Garage Are",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Garage Qual']"
+                                        },
+                                        "sink": {
+                                            "name": "Garage Qual"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Garage Cond']"
+                                        },
+                                        "sink": {
+                                            "name": "Garage Cond"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Mongo_Garage",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Mongo_Garage_CSV",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "IntegrarDatosAmes",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [
+                            {
+                                "activity": "PL_ProyectoFinal_Ames",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "CopiarPool",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "CopiarSaleProperty",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "CopiarFloorDetail",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "CopiarBsmt",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "CopiarMisc",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "CopiarGarage",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "DF_Integracion_Ames",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "OrigenAmesProperty": {},
+                                    "OrigenPostgreSQL": {},
+                                    "OrigenMongoDB": {},
+                                    "OrigenSaleProperty": {},
+                                    "OrigenFloorDetail": {},
+                                    "OrigenPool": {},
+                                    "OrigenBsmt": {},
+                                    "OrigenMisc": {},
+                                    "SalidaFinal": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "CopiarSaleProperty",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "PostgreSqlV2Source",
+                                "queryTimeout": "02:00:00"
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "quoteAllText": true,
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "mappings": [
+                                    {
+                                        "source": {
+                                            "name": "pid",
+                                            "type": "Int64",
+                                            "physicalType": "bigint"
+                                        },
+                                        "sink": {
+                                            "name": "pid",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "name": "Sale Date",
+                                            "type": "DateTime",
+                                            "physicalType": "timestamp without time zone"
+                                        },
+                                        "sink": {
+                                            "name": "Sale Date",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "name": "Sale Type",
+                                            "type": "String",
+                                            "physicalType": "character varying"
+                                        },
+                                        "sink": {
+                                            "name": "Sale Type",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "name": "Sale Condition",
+                                            "type": "String",
+                                            "physicalType": "character varying"
+                                        },
+                                        "sink": {
+                                            "name": "Sale Condition",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "name": "saleprice",
+                                            "type": "Int64",
+                                            "physicalType": "bigint"
+                                        },
+                                        "sink": {
+                                            "name": "saleprice",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    }
+                                ],
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_SaleProperty",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_SaleProperty_CSV",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "CopiarFloorDetail",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "PostgreSqlV2Source",
+                                "queryTimeout": "02:00:00"
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "quoteAllText": true,
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "mappings": [
+                                    {
+                                        "source": {
+                                            "name": "pid",
+                                            "type": "Int64",
+                                            "physicalType": "bigint"
+                                        },
+                                        "sink": {
+                                            "name": "pid",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "name": "Floor",
+                                            "type": "Int64",
+                                            "physicalType": "bigint"
+                                        },
+                                        "sink": {
+                                            "name": "Floor",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "name": "bedrooms",
+                                            "type": "Int64",
+                                            "physicalType": "bigint"
+                                        },
+                                        "sink": {
+                                            "name": "bedrooms",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "name": "Full Bath",
+                                            "type": "Int64",
+                                            "physicalType": "bigint"
+                                        },
+                                        "sink": {
+                                            "name": "Full Bath",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "name": "Half Bath",
+                                            "type": "Int64",
+                                            "physicalType": "bigint"
+                                        },
+                                        "sink": {
+                                            "name": "Half Bath",
+                                            "type": "String",
+                                            "physicalType": "String"
+                                        }
+                                    }
+                                ],
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_FloorDetail",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_FloorDetail_CSV",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "CopiarPool",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "MongoDbAtlasSource",
+                                "batchSize": 100
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "quoteAllText": true,
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "mappings": [
+                                    {
+                                        "source": {
+                                            "path": "$['PID']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "PID",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Pool Area']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Pool Area",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Pool QC']"
+                                        },
+                                        "sink": {
+                                            "name": "Pool QC",
+                                            "type": "String"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Mongo_Pool",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Mongo_Pool_CSV",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "CopiarBsmt",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "MongoDbAtlasSource",
+                                "batchSize": 100
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "quoteAllText": true,
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "mappings": [
+                                    {
+                                        "source": {
+                                            "path": "$['PID']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "PID",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Bsmt Qual']"
+                                        },
+                                        "sink": {
+                                            "name": "Bsmt Qual",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Bsmt Cond']"
+                                        },
+                                        "sink": {
+                                            "name": "Bsmt Cond",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Bsmt Exposure']"
+                                        },
+                                        "sink": {
+                                            "name": "Bsmt Exposure",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['BsmtFin Type 1']"
+                                        },
+                                        "sink": {
+                                            "name": "BsmtFin Type 1",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['BsmtFin SF 1']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "BsmtFin SF 1",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['BsmtFin Type 2']"
+                                        },
+                                        "sink": {
+                                            "name": "BsmtFin Type 2",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['BsmtFin SF 2']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "BsmtFin SF 2",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Bsmt Unf SF']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Bsmt Unf SF",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Total Bsmt SF']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Total Bsmt SF",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Bsmt Full Bath']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Bsmt Full Bath",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Bsmt Half Bath']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Bsmt Half Bath",
+                                            "type": "String"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Mongo_Bsmt",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Mongo_Bsmt_CSV",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "CopiarMisc",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "MongoDbAtlasSource",
+                                "batchSize": 100
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "quoteAllText": true,
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "mappings": [
+                                    {
+                                        "source": {
+                                            "path": "$['PID']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "PID",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Misc Feature']"
+                                        },
+                                        "sink": {
+                                            "name": "Misc Feature",
+                                            "type": "String"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['Misc Val']['$numberLong']"
+                                        },
+                                        "sink": {
+                                            "name": "Misc Val",
+                                            "type": "String"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Mongo_Misc",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Mongo_Misc_CSV",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    }
+                ],
+                "policy": {
+                    "elapsedTimeMetric": {}
+                },
+                "annotations": [],
+                "lastPublishTime": "2026-11-27T03:35:22Z"
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_AmesDBTemp')]",
+                "[concat(variables('factoryId'), '/datasets/DS_AmesDBTemp_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Garage')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Garage_CSV')]",
+                "[concat(variables('factoryId'), '/dataflows/DF_Integracion_Ames')]",
+                "[concat(variables('factoryId'), '/datasets/DS_SaleProperty')]",
+                "[concat(variables('factoryId'), '/datasets/DS_SaleProperty_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_FloorDetail')]",
+                "[concat(variables('factoryId'), '/datasets/DS_FloorDetail_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Pool')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Pool_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Bsmt')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Bsmt_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Misc')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Misc_CSV')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/AzureBlobStorage_Conn')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "AzureBlobStorage",
+                "typeProperties": {
+                    "connectionString": "[parameters('AzureBlobStorage_Conn_connectionString')]"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_PostgreSQL_Ames')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "PostgreSqlV2",
+                "typeProperties": {
+                    "server": "[parameters('LS_PostgreSQL_Ames_properties_typeProperties_server')]",
+                    "port": 5432,
+                    "database": "[parameters('LS_PostgreSQL_Ames_properties_typeProperties_database')]",
+                    "username": "[parameters('LS_PostgreSQL_Ames_properties_typeProperties_username')]",
+                    "password": {
+                        "type": "SecureString",
+                        "value": "[parameters('LS_PostgreSQL_Ames_password')]"
+                    },
+                    "sslMode": 5,
+                    "authenticationType": "Basic"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_MongoDB_Ames')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "MongoDbAtlas",
+                "typeProperties": {
+                    "connectionString": "[parameters('LS_MongoDB_Ames_connectionString')]",
+                    "database": "[parameters('LS_MongoDB_Ames_properties_typeProperties_database')]",
+                    "driverVersion": "v2"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_AmesDBTemp')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_PostgreSQL_Ames",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "PostgreSqlV2Table",
+                "schema": [],
+                "typeProperties": {
+                    "schema": "public",
+                    "table": "amesdbtemp"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_PostgreSQL_Ames')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_AmesDBTemp_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "amesdbtemp.csv",
+                        "folderPath": "proyecto_ames/postgresql",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "Exter Cond",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Exter Qual",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Heating QC",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Kitchen Qual",
+                        "type": "String"
+                    },
+                    {
+                        "name": "MS Zoning",
+                        "type": "String"
+                    },
+                    {
+                        "name": "pid",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Roof Style",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Roof Matl",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Exterior 1st",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Exterior 2nd",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Mas Vnr Type",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Mas Vnr Area",
+                        "type": "String"
+                    },
+                    {
+                        "name": "foundation",
+                        "type": "String"
+                    },
+                    {
+                        "name": "heating",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Central Air",
+                        "type": "String"
+                    },
+                    {
+                        "name": "electrical",
+                        "type": "String"
+                    },
+                    {
+                        "name": "1st Flr SF",
+                        "type": "String"
+                    },
+                    {
+                        "name": "2nd Flr SF",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Low Qual Fin SF",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Kitchen AbvGr",
+                        "type": "String"
+                    },
+                    {
+                        "name": "TotRms AbvGrd",
+                        "type": "String"
+                    },
+                    {
+                        "name": "functional",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fireplaces",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Fireplace Qu",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Paved Drive",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Wood Deck SF",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Open Porch SF",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Enclosed Porch",
+                        "type": "String"
+                    },
+                    {
+                        "name": "3Ssn Porch",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Screen Porch",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fence",
+                        "type": "String"
+                    },
+                    {
+                        "name": "MS SubClass",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Mongo_Garage')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_MongoDB_Ames",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "MongoDbAtlasCollection",
+                "schema": [],
+                "typeProperties": {
+                    "collection": "garage"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_MongoDB_Ames')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Mongo_Garage_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "garage.csv",
+                        "folderPath": "proyecto_ames/mongodb",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "Order",
+                        "type": "String"
+                    },
+                    {
+                        "name": "PID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Garage Type",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Garage Yr Blt",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Garage Finish",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Garage Cars",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Garage Are",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Garage Qual",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Garage Cond",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Ames_Property_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "AmesProperty.csv",
+                        "folderPath": "proyecto_ames/csv",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ";",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "PID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Lot Frontage",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Lot Area",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Street",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Alley",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Lot Shape",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Land Contour",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Utilities",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Lot Config",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Land Slope",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Neighborhood",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Condition 1",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Condition 2",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Bldg Type",
+                        "type": "String"
+                    },
+                    {
+                        "name": "House Style",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Overall Qual",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Overall Cond",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Year Built",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Year Remod/Add",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Mongo_Pool_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "pool.csv",
+                        "folderPath": "proyecto_ames/mongodb",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "PID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Pool Area",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Pool QC",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_SalidaFinal_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "salida.csv",
+                        "folderPath": "proyecto_ames/salida",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_SaleProperty_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "saleproperty.csv",
+                        "folderPath": "proyecto_ames/postgresql",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "pid",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Sale Date",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Sale Type",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Sale Condition",
+                        "type": "String"
+                    },
+                    {
+                        "name": "saleprice",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Mongo_Bsmt')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_MongoDB_Ames",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "MongoDbAtlasCollection",
+                "schema": [],
+                "typeProperties": {
+                    "collection": "bsmt"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_MongoDB_Ames')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Mongo_Pool')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_MongoDB_Ames",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "MongoDbAtlasCollection",
+                "schema": [],
+                "typeProperties": {
+                    "collection": "pool"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_MongoDB_Ames')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_SaleProperty')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_PostgreSQL_Ames",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "PostgreSqlV2Table",
+                "schema": [],
+                "typeProperties": {
+                    "schema": "public",
+                    "table": "saleproperty"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_PostgreSQL_Ames')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_FloorDetail_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "floordetail.CSV",
+                        "folderPath": "proyecto_ames/postgresql",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "pid",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Floor",
+                        "type": "String"
+                    },
+                    {
+                        "name": "bedrooms",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Full Bath",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Half Bath",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Mongo_Misc_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "misc.csv",
+                        "folderPath": "proyecto_ames/mongodb",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "PID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Misc Feature",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Misc Val",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_FloorDetail')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_PostgreSQL_Ames",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "PostgreSqlV2Table",
+                "schema": [],
+                "typeProperties": {
+                    "schema": "public",
+                    "table": "floordetail"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_PostgreSQL_Ames')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Mongo_Misc')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_MongoDB_Ames",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "MongoDbAtlasCollection",
+                "schema": [],
+                "typeProperties": {
+                    "collection": "misc"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_MongoDB_Ames')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Mongo_Bsmt_CSV')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "AzureBlobStorage_Conn",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "bsmt.csv",
+                        "folderPath": "proyecto_ames/mongodb",
+                        "container": "etl"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "PID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Bsmt Qual",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Bsmt Cond",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Bsmt Exposure",
+                        "type": "String"
+                    },
+                    {
+                        "name": "BsmtFin Type 1",
+                        "type": "String"
+                    },
+                    {
+                        "name": "BsmtFin SF 1",
+                        "type": "String"
+                    },
+                    {
+                        "name": "BsmtFin Type 2",
+                        "type": "String"
+                    },
+                    {
+                        "name": "BsmtFin SF 2",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Bsmt Unf SF",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Total Bsmt SF",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Bsmt Full Bath",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Bsmt Half Bath",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_Conn')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DF_Integracion_Ames')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Ames_Property_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "OrigenAmesProperty"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_AmesDBTemp_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "OrigenPostgreSQL"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Mongo_Garage_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "OrigenMongoDB"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_SaleProperty_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "OrigenSaleProperty"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_FloorDetail_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "OrigenFloorDetail"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Mongo_Pool_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "OrigenPool"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Mongo_Bsmt_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "OrigenBsmt"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Mongo_Misc_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "OrigenMisc"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_SalidaFinal_CSV",
+                                "type": "DatasetReference"
+                            },
+                            "name": "SalidaFinal"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "UnirAmesProperty"
+                        },
+                        {
+                            "name": "UnirMongoDB"
+                        },
+                        {
+                            "name": "SeleccionarColumnas"
+                        },
+                        {
+                            "name": "UnirSaleProperty"
+                        },
+                        {
+                            "name": "AgruparFloorDetail"
+                        },
+                        {
+                            "name": "UnirFloorDetail"
+                        },
+                        {
+                            "name": "UnirPool"
+                        },
+                        {
+                            "name": "UnirBsmt"
+                        },
+                        {
+                            "name": "UnirMisc"
+                        },
+                        {
+                            "name": "TransformarDatos"
+                        },
+                        {
+                            "name": "ColumnasFinales"
+                        },
+                        {
+                            "name": "CorreccionFinal"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          PID as string,",
+                        "          {Lot Frontage} as string,",
+                        "          {Lot Area} as string,",
+                        "          Street as string,",
+                        "          Alley as string,",
+                        "          {Lot Shape} as string,",
+                        "          {Land Contour} as string,",
+                        "          Utilities as string,",
+                        "          {Lot Config} as string,",
+                        "          {Land Slope} as string,",
+                        "          Neighborhood as string,",
+                        "          {Condition 1} as string,",
+                        "          {Condition 2} as string,",
+                        "          {Bldg Type} as string,",
+                        "          {House Style} as string,",
+                        "          {Overall Qual} as string,",
+                        "          {Overall Cond} as string,",
+                        "          {Year Built} as string,",
+                        "          {Year Remod/Add} as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     ignoreNoFilesFound: false) ~> OrigenAmesProperty",
+                        "source(output(",
+                        "          {Exter Cond} as string,",
+                        "          {Exter Qual} as string,",
+                        "          {Heating QC} as string,",
+                        "          {Kitchen Qual} as string,",
+                        "          {MS Zoning} as string,",
+                        "          pid as string,",
+                        "          {Roof Style} as string,",
+                        "          {Roof Matl} as string,",
+                        "          {Exterior 1st} as string,",
+                        "          {Exterior 2nd} as string,",
+                        "          {Mas Vnr Type} as string,",
+                        "          {Mas Vnr Area} as string,",
+                        "          foundation as string,",
+                        "          heating as string,",
+                        "          {Central Air} as string,",
+                        "          electrical as string,",
+                        "          {1st Flr SF} as string,",
+                        "          {2nd Flr SF} as string,",
+                        "          {Low Qual Fin SF} as string,",
+                        "          {Kitchen AbvGr} as string,",
+                        "          {TotRms AbvGrd} as string,",
+                        "          functional as string,",
+                        "          fireplaces as string,",
+                        "          {Fireplace Qu} as string,",
+                        "          {Paved Drive} as string,",
+                        "          {Wood Deck SF} as string,",
+                        "          {Open Porch SF} as string,",
+                        "          {Enclosed Porch} as string,",
+                        "          {3Ssn Porch} as string,",
+                        "          {Screen Porch} as string,",
+                        "          fence as string,",
+                        "          {MS SubClass} as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     ignoreNoFilesFound: false) ~> OrigenPostgreSQL",
+                        "source(output(",
+                        "          Order as string,",
+                        "          PID as string,",
+                        "          {Garage Type} as string,",
+                        "          {Garage Yr Blt} as string,",
+                        "          {Garage Finish} as string,",
+                        "          {Garage Cars} as string,",
+                        "          {Garage Are} as string,",
+                        "          {Garage Qual} as string,",
+                        "          {Garage Cond} as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     ignoreNoFilesFound: false) ~> OrigenMongoDB",
+                        "source(output(",
+                        "          pid as string,",
+                        "          {Sale Date} as string,",
+                        "          {Sale Type} as string,",
+                        "          {Sale Condition} as string,",
+                        "          saleprice as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     ignoreNoFilesFound: false) ~> OrigenSaleProperty",
+                        "source(output(",
+                        "          pid as string,",
+                        "          Floor as string,",
+                        "          bedrooms as string,",
+                        "          {Full Bath} as string,",
+                        "          {Half Bath} as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     ignoreNoFilesFound: false) ~> OrigenFloorDetail",
+                        "source(output(",
+                        "          PID as string,",
+                        "          {Pool Area} as string,",
+                        "          {Pool QC} as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     ignoreNoFilesFound: false) ~> OrigenPool",
+                        "source(output(",
+                        "          PID as string,",
+                        "          {Bsmt Qual} as string,",
+                        "          {Bsmt Cond} as string,",
+                        "          {Bsmt Exposure} as string,",
+                        "          {BsmtFin Type 1} as string,",
+                        "          {BsmtFin SF 1} as string,",
+                        "          {BsmtFin Type 2} as string,",
+                        "          {BsmtFin SF 2} as string,",
+                        "          {Bsmt Unf SF} as string,",
+                        "          {Total Bsmt SF} as string,",
+                        "          {Bsmt Full Bath} as string,",
+                        "          {Bsmt Half Bath} as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     ignoreNoFilesFound: false) ~> OrigenBsmt",
+                        "source(output(",
+                        "          PID as string,",
+                        "          {Misc Feature} as string,",
+                        "          {Misc Val} as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     ignoreNoFilesFound: false) ~> OrigenMisc",
+                        "OrigenPostgreSQL, OrigenAmesProperty join(OrigenPostgreSQL@pid == OrigenAmesProperty@PID,",
+                        "     joinType:'left',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> UnirAmesProperty",
+                        "UnirAmesProperty, OrigenMongoDB join(OrigenPostgreSQL@pid == OrigenMongoDB@PID,",
+                        "     joinType:'left',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> UnirMongoDB",
+                        "UnirMongoDB select(mapColumn(",
+                        "          {Exter Cond},",
+                        "          {Exter Qual},",
+                        "          {Heating QC},",
+                        "          {Kitchen Qual},",
+                        "          {MS Zoning},",
+                        "          pid = OrigenPostgreSQL@pid,",
+                        "          {Roof Style},",
+                        "          {Roof Matl},",
+                        "          {Exterior 1st},",
+                        "          {Exterior 2nd},",
+                        "          {Mas Vnr Type},",
+                        "          {Mas Vnr Area},",
+                        "          foundation,",
+                        "          heating,",
+                        "          {Central Air},",
+                        "          electrical,",
+                        "          {1st Flr SF},",
+                        "          {2nd Flr SF},",
+                        "          {Low Qual Fin SF},",
+                        "          {Kitchen AbvGr},",
+                        "          {TotRms AbvGrd},",
+                        "          functional,",
+                        "          fireplaces,",
+                        "          {Fireplace Qu},",
+                        "          {Paved Drive},",
+                        "          {Wood Deck SF},",
+                        "          {Open Porch SF},",
+                        "          {Enclosed Porch},",
+                        "          {3Ssn Porch},",
+                        "          {Screen Porch},",
+                        "          fence,",
+                        "          {MS SubClass},",
+                        "          PID = OrigenAmesProperty@PID,",
+                        "          {Lot Frontage},",
+                        "          {Lot Area},",
+                        "          Street,",
+                        "          Alley,",
+                        "          {Lot Shape},",
+                        "          {Land Contour},",
+                        "          Utilities,",
+                        "          {Lot Config},",
+                        "          {Land Slope},",
+                        "          Neighborhood,",
+                        "          {Condition 1},",
+                        "          {Condition 2},",
+                        "          {Bldg Type},",
+                        "          {House Style},",
+                        "          {Overall Qual},",
+                        "          {Overall Cond},",
+                        "          {Year Built},",
+                        "          {Year Remod/Add},",
+                        "          Order,",
+                        "          PID = OrigenMongoDB@PID,",
+                        "          {Garage Type},",
+                        "          {Garage Yr Blt},",
+                        "          {Garage Finish},",
+                        "          {Garage Cars},",
+                        "          {Garage Are},",
+                        "          {Garage Qual},",
+                        "          {Garage Cond}",
+                        "     ),",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true) ~> SeleccionarColumnas",
+                        "SeleccionarColumnas, OrigenSaleProperty join(SeleccionarColumnas@pid == OrigenSaleProperty@pid,",
+                        "     joinType:'left',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> UnirSaleProperty",
+                        "OrigenFloorDetail aggregate(groupBy(pid),",
+                        "     TotalBedroom = sum(toInteger(bedrooms)),",
+                        "          TotalFullBath = sum(toInteger({Full Bath})),",
+                        "          TotalHalfBath = sum(toInteger({Half Bath}))) ~> AgruparFloorDetail",
+                        "UnirSaleProperty, AgruparFloorDetail join(SeleccionarColumnas@pid == AgruparFloorDetail@pid,",
+                        "     joinType:'left',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> UnirFloorDetail",
+                        "UnirFloorDetail, OrigenPool join(SeleccionarColumnas@pid == OrigenPool@PID,",
+                        "     joinType:'left',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> UnirPool",
+                        "UnirPool, OrigenBsmt join(SeleccionarColumnas@pid == OrigenBsmt@PID,",
+                        "     joinType:'left',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> UnirBsmt",
+                        "UnirBsmt, OrigenMisc join(SeleccionarColumnas@pid == OrigenMisc@PID,",
+                        "     joinType:'left',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> UnirMisc",
+                        "UnirMisc derive(GrLivArea = toInteger({1st Flr SF}) + toInteger({2nd Flr SF}) + toInteger({Low Qual Fin SF}),",
+                        "          MoSold = month(toTimestamp({Sale Date})),",
+                        "          YrSold = year(toTimestamp({Sale Date})),",
+                        "          YearRemodAdd = iif(isNull({Year Remod/Add}), {Year Built}, {Year Remod/Add}),",
+                        "          {Garage Type} = coalesce({Garage Type}, 'NA'),",
+                        "          {Garage Yr Blt} = coalesce({Garage Yr Blt}, '0'),",
+                        "          {Garage Finish} = coalesce({Garage Finish}, 'NA'),",
+                        "          {Garage Cars} = coalesce({Garage Cars}, '0'),",
+                        "          {Garage Area} = coalesce({Garage Are}, '0'),",
+                        "          {Garage Qual} = coalesce({Garage Qual}, 'NA'),",
+                        "          {Garage Cond} = coalesce({Garage Cond}, 'NA'),",
+                        "          {Pool Area} = coalesce({Pool Area}, '0'),",
+                        "          {Pool QC} = coalesce({Pool QC}, 'NA'),",
+                        "          {Bsmt Qual} = coalesce({Bsmt Qual}, 'NA'),",
+                        "          {Bsmt Cond} = coalesce({Bsmt Cond}, 'NA'),",
+                        "          {Bsmt Exposure} = coalesce({Bsmt Exposure}, 'NA'),",
+                        "          {BsmtFin Type 1} = coalesce({BsmtFin Type 1}, 'NA'),",
+                        "          {BsmtFin SF 1} = coalesce({BsmtFin SF 1}, '0'),",
+                        "          {BsmtFin Type 2} = coalesce({BsmtFin Type 2}, 'NA'),",
+                        "          {BsmtFin SF 2} = coalesce({BsmtFin SF 2}, '0'),",
+                        "          {Bsmt Unf SF} = coalesce({Bsmt Unf SF}, '0'),",
+                        "          {Total Bsmt SF} = coalesce({Total Bsmt SF}, '0'),",
+                        "          {Bsmt Full Bath} = coalesce({Bsmt Full Bath}, '0'),",
+                        "          {Bsmt Half Bath} = coalesce({Bsmt Half Bath}, '0'),",
+                        "          {Misc Feature} = coalesce({Misc Feature}, 'NA'),",
+                        "          {Misc Val} = coalesce({Misc Val}, '0')) ~> TransformarDatos",
+                        "TransformarDatos select(mapColumn(",
+                        "          PID = SeleccionarColumnas@pid,",
+                        "          MSSubClass = {MS SubClass},",
+                        "          MSZoning = {MS Zoning},",
+                        "          lotFrontage = {Lot Frontage},",
+                        "          lotArea = {Lot Area},",
+                        "          street = Street,",
+                        "          alley = Alley,",
+                        "          lotShape = {Lot Shape},",
+                        "          landContour = {Land Contour},",
+                        "          utilities = Utilities,",
+                        "          lotConfig = {Lot Config},",
+                        "          landSlope = {Land Slope},",
+                        "          neighborhood = Neighborhood,",
+                        "          condition1 = {Condition 1},",
+                        "          condition2 = {Condition 2},",
+                        "          bldgType = {Bldg Type},",
+                        "          houseStyle = {House Style},",
+                        "          overallQual = {Overall Qual},",
+                        "          overallCond = {Overall Cond},",
+                        "          yearBuilt = {Year Built},",
+                        "          yearRemodAdd = YearRemodAdd,",
+                        "          roofStyle = {Roof Style},",
+                        "          roofMatl = {Roof Matl},",
+                        "          exterior1st = {Exterior 1st},",
+                        "          exterior2nd = {Exterior 2nd},",
+                        "          masVnrType = {Mas Vnr Type},",
+                        "          masVnrArea = {Mas Vnr Area},",
+                        "          exterQual = {Exter Qual},",
+                        "          exterCond = {Exter Cond},",
+                        "          foundation,",
+                        "          bsmtQual = {Bsmt Qual},",
+                        "          bsmtCond = {Bsmt Cond},",
+                        "          bsmtExposure = {Bsmt Exposure},",
+                        "          bsmtFinType1 = {BsmtFin Type 1},",
+                        "          bsmtFinSf1 = {BsmtFin SF 1},",
+                        "          bsmtFinType2 = {BsmtFin Type 2},",
+                        "          bsmtFinSf2 = {BsmtFin SF 2},",
+                        "          bsmtUnfSf = {Bsmt Unf SF},",
+                        "          totalBsmtSf = {Total Bsmt SF},",
+                        "          heating,",
+                        "          heatingQC = {Heating QC},",
+                        "          centralAir = {Central Air},",
+                        "          electrical,",
+                        "          {1stFlrSf} = {1st Flr SF},",
+                        "          {2ndFlrSf} = {2nd Flr SF},",
+                        "          lowQualFinSf = {Low Qual Fin SF},",
+                        "          grLivArea = GrLivArea,",
+                        "          bsmtFullBath = {Bsmt Full Bath},",
+                        "          bsmtHalfBath = {Bsmt Half Bath},",
+                        "          fullBath = TotalFullBath,",
+                        "          halfBath = TotalHalfBath,",
+                        "          bedroom = TotalBedroom,",
+                        "          kitchenAbvGr = {Kitchen AbvGr},",
+                        "          kitchenQual = {Kitchen Qual},",
+                        "          totRmsAbvGrd = {TotRms AbvGrd},",
+                        "          functional,",
+                        "          fireplaces,",
+                        "          fireplaceQu = {Fireplace Qu},",
+                        "          garageType = {Garage Type},",
+                        "          garageYrBlt = {Garage Yr Blt},",
+                        "          garageFinish = {Garage Finish},",
+                        "          garageCars = {Garage Cars},",
+                        "          garageArea = {Garage Area},",
+                        "          garageQual = {Garage Qual},",
+                        "          garageCond = {Garage Cond},",
+                        "          pavedDrive = {Paved Drive},",
+                        "          woodDeckSf = {Wood Deck SF},",
+                        "          openPorchSf = {Open Porch SF},",
+                        "          enclosedPorch = {Enclosed Porch},",
+                        "          {3ssnPorch} = {3Ssn Porch},",
+                        "          screenPorch = {Screen Porch},",
+                        "          poolArea = {Pool Area},",
+                        "          poolQC = {Pool QC},",
+                        "          fence,",
+                        "          miscFeature = {Misc Feature},",
+                        "          miscVal = {Misc Val},",
+                        "          moSold = MoSold,",
+                        "          yrSold = YrSold,",
+                        "          saleType = {Sale Type},",
+                        "          saleCondition = {Sale Condition},",
+                        "          salePrice = saleprice",
+                        "     ),",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true) ~> ColumnasFinales",
+                        "ColumnasFinales derive(lotFrontage = coalesce(toString(toDouble(trim(lotFrontage))), '0'),",
+                        "          masVnrArea = coalesce(toString(toDouble(trim(masVnrArea))), '0'),",
+                        "          masVnrType = iif(isNull(masVnrType) || trim(masVnrType) == '' || lower(trim(masVnrType)) == 'null', 'NA', trim(masVnrType)),",
+                        "          electrical = iif(isNull(electrical) || trim(electrical) == '' || lower(trim(electrical)) == 'null', 'NA', trim(electrical)),",
+                        "          exterCond = case(trim(exterCond) == '1', 'Ex', trim(exterCond) == '2', 'Gd', trim(exterCond) == '3', 'TA', trim(exterCond) == '4', 'Fa', trim(exterCond) == '5', 'Po', trim(exterCond)),",
+                        "          exterQual = case(trim(exterQual) == '1', 'Ex', trim(exterQual) == '2', 'Gd', trim(exterQual) == '3', 'TA', trim(exterQual) == '4', 'Fa', trim(exterQual) == '5', 'Po', trim(exterQual)),",
+                        "          heatingQC = case(trim(heatingQC) == '1', 'Ex', trim(heatingQC) == '2', 'Gd', trim(heatingQC) == '3', 'TA', trim(heatingQC) == '4', 'Fa', trim(heatingQC) == '5', 'Po', trim(heatingQC)),",
+                        "          kitchenQual = case(trim(kitchenQual) == '1', 'Ex', trim(kitchenQual) == '2', 'Gd', trim(kitchenQual) == '3', 'TA', trim(kitchenQual) == '4', 'Fa', trim(kitchenQual) == '5', 'Po', trim(kitchenQual)),",
+                        "          saleType = trim(saleType),",
+                        "          saleCondition = trim(saleCondition)) ~> CorreccionFinal",
+                        "CorreccionFinal sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     partitionFileNames:['salida.csv'],",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     partitionBy('hash', 1)) ~> SalidaFinal"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Ames_Property_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_AmesDBTemp_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Garage_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_SaleProperty_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_FloorDetail_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Pool_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Bsmt_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Mongo_Misc_CSV')]",
+                "[concat(variables('factoryId'), '/datasets/DS_SalidaFinal_CSV')]"
+            ]
+        }
+    ]
+}

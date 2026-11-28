@@ -1,0 +1,30 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "value": ""
+        },
+        "AzureBlobStorage_Conn_connectionString": {
+            "value": ""
+        },
+        "LS_PostgreSQL_Ames_password": {
+            "value": ""
+        },
+        "LS_MongoDB_Ames_connectionString": {
+            "value": ""
+        },
+        "LS_PostgreSQL_Ames_properties_typeProperties_server": {
+            "value": ""
+        },
+        "LS_PostgreSQL_Ames_properties_typeProperties_database": {
+            "value": "amesDB"
+        },
+        "LS_PostgreSQL_Ames_properties_typeProperties_username": {
+            "value": ""
+        },
+        "LS_MongoDB_Ames_properties_typeProperties_database": {
+            "value": "test"
+        }
+    }
+}
